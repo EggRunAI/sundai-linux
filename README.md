@@ -1,5 +1,7 @@
 # Sundai Linux
 
+![Sundai Linux: Linux for Sunday hacks](wallpaper-dark.jpg)
+
 The computer for a [Sundai Club](https://www.sundai.club) hack: one Linux desktop, the same
 for everyone at the table, with the tools a one-day AI build reaches for already installed.
 Debian 13 underneath, GNOME 48 on top, VS Code, Claude and Codex on the dock, and git,
@@ -13,6 +15,12 @@ copy is one download away.
 It is made from [Sandbox Linux](https://github.com/sandboxlinux/sandbox): the same desktop,
 with Sundai's look and a hack kit on top. This repository keeps Sandbox's history, and
 Sandbox is its `upstream` remote.
+
+## Status
+
+New. The recipe is written and its first build is under way; the first line of the `Eggfile`
+says `blocked` until a build of it has passed end to end, and `buildable` after. It is not on
+the EggRun hub yet. Screenshots arrive with the first passing build.
 
 ## What is inside
 
