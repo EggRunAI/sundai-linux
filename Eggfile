@@ -19,7 +19,7 @@
 # Chrome's WebGPU cannot reach it from inside a VM).
 # The hack kit: VS Code, Claude and Codex (desktop apps and CLIs), git and gh,
 # Python 3 with uv, Node 22 with pnpm, Docker with compose, SQLite, jq, ripgrep.
-# Listed as sundai/sundai-linux.
+# Published as egg/sundai-linux.
 
 BOOT mode=uefi
 FROM egg/debian-13

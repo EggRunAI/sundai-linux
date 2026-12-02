@@ -38,7 +38,7 @@ built for Linux runs.
 
 ## First run
 
-Double-click the icon. From a terminal: `egg run sundai/sundai-linux`.
+Double-click the icon. From a terminal: `egg run egg/sundai-linux`.
 The desktop appears with the Welcome window; press Let's go and it will not
 return. Chrome shows Google's terms on its first launch.
 

@@ -8,7 +8,8 @@ Debian 13 underneath, GNOME 48 on top, VS Code, Claude and Codex on the dock, an
 Python, Node and Docker in the terminal.
 
 Sundai Linux is delivered as an **egg**: a complete computer as a file that installs like an
-app and starts from a warm snapshot, run with [EggRun](https://eggrun.ai). Nothing inside it
+app and starts from a warm snapshot, run with [EggRun](https://eggrun.ai). Get it from the
+EggRun hub as `egg/sundai-linux`, or build it yourself from this repository. Nothing inside it
 can touch the machine it runs on, so a hack can install, break and delete freely, and a fresh
 copy is one download away.
 
