@@ -19,9 +19,10 @@ Sandbox is its `upstream` remote.
 ## Screenshots
 
 ![Welcome](screenshots/01-welcome.png)
-![The desktop](screenshots/02-desktop.png)
-![VS Code on the hacks folder's note](screenshots/03-vscode.png)
-![The kit in Console](screenshots/04-terminal.png)
+![Dark desktop](screenshots/02-desktop-dark.png)
+![Light desktop](screenshots/03-desktop-light.png)
+![VS Code on the hacks folder's note](screenshots/04-vscode.png)
+![The kit in Console](screenshots/05-terminal.png)
 
 ## Status
 
@@ -94,6 +95,7 @@ git merge upstream/main
 | `logo.png`, `menu-sundai.png` | the egg's icon: the Sundai mark on a tile |
 | `wordmark-dark.png`, `wordmark-light.png` | the Sundai logo for the Welcome window, one per colour scheme |
 | `wallpaper-dark.jpg`, `wallpaper-light.jpg` | the two wallpapers, 2560x1600 |
+| `social-preview.png` | the repository's card on GitHub, 1280x640 |
 | `screenshots/` | what ships on the hub card |
 
 ## Credits

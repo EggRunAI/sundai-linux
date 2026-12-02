@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Render Sundai Linux's artwork from the Sundai logo files in ../brand.
 
-    ./art/render.py            # writes logo.png, menu-sundai.png, wordmark-*.png, wallpaper-*.jpg
+    ./art/render.py            # writes logo.png, menu-sundai.png, wordmark-*.png, wallpaper-*.jpg,
+                               # and social-preview.png (the repository's card on GitHub, 1280x640)
 
 The Sundai mark and the SUNDAI wordmark are Sundai's own artwork (brand/,
 from the brand kit at sundai.foundation/brandbook), drawn here at their own
@@ -55,22 +56,25 @@ def lockup(scheme, scale, left, top):
             f'</div>')
 
 
-def confetti(scheme):
+def confetti(scheme, width=2560, height=1600, cell=22, count=70, clear=None):
     """A scatter of the mark's square tiles toward the lower right, the same
-    every render (a fixed sequence, no clock and no random seed)."""
+    every render (a fixed sequence, no clock and no random seed). `clear` is
+    a (left, top, right, bottom) box no tile may touch: the words on a card."""
     out, x = [], 20261201
-    for _ in range(70):
+    for _ in range(count):
         vals = []
         for _ in range(4):
             x = (1103515245 * x + 12345) % 2147483648
             vals.append(x / 2147483648)
         u, v, s, c = vals
         # denser toward the corner: both coordinates pushed to the far edge
-        px = int((1 - u * u) * 2560 / 22) * 22
-        py = int((1 - v * v * 0.9) * 1600 / 22) * 22
-        if px < 1200 and py < 900:
+        px = int((1 - u * u) * width / cell) * cell
+        py = int((1 - v * v * 0.9) * height / cell) * cell
+        if px < width * 0.47 and py < height * 0.56:
             continue
-        size = 22 if s < 0.7 else 44
+        size = cell if s < 0.7 else 2 * cell
+        if clear and px < clear[2] and px + size > clear[0] and py < clear[3] and py + size > clear[1]:
+            continue
         colour = (BLUE, PINK, GOLD, YELLOW)[int(c * 4) % 4]
         alpha = (0.10 + 0.25 * s) if scheme == "dark" else (0.14 + 0.30 * s)
         out.append(f'<div style="position:absolute;left:{px}px;top:{py}px;width:{size}px;height:{size}px;'
@@ -95,6 +99,29 @@ def wallpaper(scheme):
             f'letter-spacing:9.2px;color:{line1};white-space:nowrap">LINUX FOR SUNDAY HACKS</div>'
             f'<div style="position:absolute;left:{tx}px;top:{ty + 62}px;font:400 20px Menlo,monospace;'
             f'letter-spacing:4.7px;color:{line2};white-space:nowrap">A WHOLE COMPUTER, SEALED INSIDE AN EGG.</div>'
+            f'</body>')
+
+
+def social():
+    """The repository's social preview (GitHub: 1280x640, with the edges kept
+    clear because a card is cropped differently from place to place): the
+    logo and the two lines of the wallpaper, centred, and who it is built with."""
+    ground = (f"radial-gradient(760px 520px at 90% 96%, rgba(237,117,175,.24), transparent 70%),"
+              f"radial-gradient(660px 460px at 5% 2%, rgba(44,168,222,.18), transparent 70%),"
+              f"linear-gradient(160deg, {NIGHT}, {NAVY})")
+    scale = 1.18
+    left, top = (1280 - int(673 * scale)) // 2, 138
+    tx, ty = left + int(287 * scale), top + int(172 * scale)
+    return (f'<body style="margin:0;width:1280px;height:640px;overflow:hidden;position:relative;background:{ground}">'
+            f'{confetti("dark", 1280, 640, 14, 90, clear=(220, 110, 1060, 600))}{lockup("dark", scale, left, top)}'
+            f'<div style="position:absolute;left:{tx}px;top:{ty}px;font:700 23px Menlo,monospace;'
+            f'letter-spacing:6.6px;color:{BLUE};white-space:nowrap">LINUX FOR SUNDAY HACKS</div>'
+            f'<div style="position:absolute;left:{tx}px;top:{ty + 44}px;font:400 14px Menlo,monospace;'
+            f'letter-spacing:3.2px;color:#B9C2E6;white-space:nowrap">A WHOLE COMPUTER, SEALED INSIDE AN EGG.</div>'
+            f'<div style="position:absolute;left:0;right:0;top:520px;text-align:center;font:400 17px Menlo,monospace;'
+            f'letter-spacing:2.4px;color:#8E97C4;white-space:nowrap">VS CODE · CLAUDE · CODEX · GIT · PYTHON · NODE · DOCKER</div>'
+            f'<div style="position:absolute;left:0;right:0;top:556px;text-align:center;font:700 15px Menlo,monospace;'
+            f'letter-spacing:2.4px;color:{GOLD};white-space:nowrap">RUNS WITH EGG RUN · EGGRUN.AI</div>'
             f'</body>')
 
 
@@ -129,6 +156,7 @@ def main():
     scratch = tempfile.mkdtemp(prefix="sundai-art-")
     try:
         shoot(tile(), 512, 512, os.path.join(ROOT, "logo.png"), scratch)
+        shoot(social(), 1280, 640, os.path.join(ROOT, "social-preview.png"), scratch)
         subprocess.run(["sips", "-z", "64", "64", os.path.join(ROOT, "logo.png"),
                         "--out", os.path.join(ROOT, "menu-sundai.png")], check=True, stdout=subprocess.DEVNULL)
         for scheme in ("dark", "light"):
@@ -140,7 +168,7 @@ def main():
                            check=True, stdout=subprocess.DEVNULL)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
-    for name in ("logo.png", "menu-sundai.png", "wordmark-dark.png", "wordmark-light.png",
+    for name in ("logo.png", "social-preview.png", "menu-sundai.png", "wordmark-dark.png", "wordmark-light.png",
                  "wallpaper-dark.jpg", "wallpaper-light.jpg"):
         print(name, os.path.getsize(os.path.join(ROOT, name)), "bytes")
 

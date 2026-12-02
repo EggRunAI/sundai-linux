@@ -66,7 +66,7 @@ cd ~/hacks
 git --version && uv --version && node --version && docker compose version
 ```
 
-![The hack kit answering in the terminal](shot:4)
+![The hack kit answering in the terminal](shot:5)
 
 > Nothing is signed in when the egg is built. Claude, Codex, GitHub and VS Code each ask for your own account the first time you use them, and what you type stays inside the egg.
 
