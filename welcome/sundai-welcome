@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Sandbox Linux Welcome — the first-login window: what this desktop is, where things are.
+"""Sundai Linux Welcome — the first-login window: what this computer is for, where things are.
 Shows once at login (autostart), then from the menu."""
 import os, subprocess, sys
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GdkPixbuf
 
-STAMP = os.path.expanduser("~/.config/sandbox/welcome-shown")
+STAMP = os.path.expanduser("~/.config/sundai/welcome-shown")
 if "--autostart" in sys.argv:
     if os.path.exists(STAMP):
         sys.exit(0)
     os.makedirs(os.path.dirname(STAMP), exist_ok=True)
     open(STAMP, "w").close()
 
-# The palette is the sandbox mark's: navy, the blues, the sand.
-NAVY, BLUE, SKY, SAND, CREAM = "#002B5A", "#1680F6", "#37D0F5", "#F9DAC0", "#FFF6EC"
+# The palette is the Sundai logo's: the mark's gradient (blue, pink, yellow),
+# the gold of the wordmark's AI, the navy of the light logo.
+NAVY, BLUE, PINK, GOLD, YELLOW = "#151C3F", "#2CA8DE", "#ED75AF", "#F7B44F", "#FFE600"
+NIGHT, PAPER = "#0B0D1C", "#FBF8F3"
 
 # Follow the desktop's colour scheme (dark by default; light when the user flips it).
 try:
@@ -25,36 +27,38 @@ except Exception:
 
 if _dark:
     CSS = f"""
-window, .bg {{ background-color: #0a1a33; }}
-.title {{ font-size: 30px; font-weight: 800; color: {SAND}; }}
-.tag {{ font-size: 15px; color: {SKY}; font-weight: 600; }}
-.sub {{ font-size: 13px; color: #b7c4d8; }}
-.section {{ font-size: 11px; font-weight: 700; color: {SKY}; letter-spacing: 1px; }}
-.tile {{ background-color: #10254a; border: 1px solid #1b3a6b; border-radius: 14px; padding: 12px 6px; }}
-.tile:hover {{ background-color: #163263; border-color: {SKY}; }}
-.tile label {{ color: {CREAM}; font-size: 12px; }}
-.key {{ color: {SAND}; font-weight: 700; font-size: 13px; }}
-.go {{ background-color: {BLUE}; background-image: none; color: #ffffff; font-weight: 700;
+window, .bg {{ background-color: {NIGHT}; }}
+.title {{ font-size: 30px; font-weight: 800; color: {GOLD}; }}
+.tag {{ font-size: 15px; color: {BLUE}; font-weight: 600; }}
+.sub {{ font-size: 13px; color: #b9c2e6; }}
+.section {{ font-size: 11px; font-weight: 700; color: {PINK}; letter-spacing: 1px; }}
+.tile {{ background-color: {NAVY}; border: 1px solid #27316a; border-radius: 14px; padding: 12px 6px; }}
+.tile:hover {{ background-color: #1e2858; border-color: {GOLD}; }}
+.tile label {{ color: #ffffff; font-size: 12px; }}
+.key {{ color: {GOLD}; font-weight: 700; font-size: 13px; }}
+.go {{ background-color: {GOLD}; background-image: none; color: {NAVY}; font-weight: 700;
        border-radius: 10px; padding: 8px 26px; border: none; text-shadow: none; }}
-.go:hover {{ background-color: {SKY}; color: {NAVY}; }}
+.go:hover {{ background-color: {YELLOW}; color: {NAVY}; }}
 """
-    WORDMARK = "/usr/share/pixmaps/sandbox-wordmark-dark.png"
+    WORDMARK = "/usr/share/pixmaps/sundai-wordmark-dark.png"
 else:
     CSS = f"""
-window, .bg {{ background-color: {CREAM}; }}
+window, .bg {{ background-color: {PAPER}; }}
 .title {{ font-size: 30px; font-weight: 800; color: {NAVY}; }}
-.tag {{ font-size: 15px; color: {BLUE}; font-weight: 600; }}
-.sub {{ font-size: 13px; color: #4a5a74; }}
-.section {{ font-size: 11px; font-weight: 700; color: {BLUE}; letter-spacing: 1px; }}
-.tile {{ background-color: #ffffff; border: 1px solid #f3cfae; border-radius: 14px; padding: 12px 6px; }}
-.tile:hover {{ background-color: #fff1e2; border-color: {BLUE}; }}
+.tag {{ font-size: 15px; color: #1b7fb0; font-weight: 600; }}
+.sub {{ font-size: 13px; color: #4b5380; }}
+.section {{ font-size: 11px; font-weight: 700; color: #c2417f; letter-spacing: 1px; }}
+.tile {{ background-color: #ffffff; border: 1px solid #f1dcbb; border-radius: 14px; padding: 12px 6px; }}
+.tile:hover {{ background-color: #fff4e1; border-color: {GOLD}; }}
 .tile label {{ color: {NAVY}; font-size: 12px; }}
-.key {{ color: {BLUE}; font-weight: 700; font-size: 13px; }}
-.go {{ background-color: {BLUE}; background-image: none; color: #ffffff; font-weight: 700;
+.key {{ color: {NAVY}; font-weight: 700; font-size: 13px; }}
+.go {{ background-color: {NAVY}; background-image: none; color: #ffffff; font-weight: 700;
        border-radius: 10px; padding: 8px 26px; border: none; text-shadow: none; }}
-.go:hover {{ background-color: {NAVY}; }}
+.go:hover {{ background-color: #27316a; }}
 """
-    WORDMARK = "/usr/share/pixmaps/sandbox-wordmark-light.png"
+    WORDMARK = "/usr/share/pixmaps/sundai-wordmark-light.png"
+
+HACKS = os.path.expanduser("~/hacks")
 
 TILES = [
     ("YOUR DESKTOP", [
@@ -65,13 +69,17 @@ TILES = [
         ("Text Editor", "accessories-text-editor", ["gnome-text-editor"]),
         ("Look & feel", "preferences-desktop-theme", ["gnome-control-center", "appearance"]),
     ]),
-    ("AI", [
+    ("BUILD", [
+        ("VS Code", "vscode", ["code", HACKS]),
         ("Claude", "claude-desktop", ["claude-desktop"]),
-        ("Claude CLI", "claude-cli", ["kgx", "-e", "claude"]),
+        ("Claude CLI", "claude-cli", ["kgx", "--working-directory", HACKS, "-e", "claude"]),
         ("Codex", "chatgpt", ["chatgpt"]),
-        ("Codex CLI", "codex-cli", ["kgx", "-e", "codex"]),
+        ("Codex CLI", "codex-cli", ["kgx", "--working-directory", HACKS, "-e", "codex"]),
+        ("Your hacks", "folder", ["nautilus", HACKS]),
     ]),
-    ("EGGRUN", [
+    ("SUNDAI", [
+        ("This Sunday", "sundai", ["google-chrome-stable", "https://www.sundai.club/events"]),
+        ("Projects", "sundai", ["google-chrome-stable", "https://www.sundai.club/projects"]),
         ("Getting around", "help-contents", [sys.argv[0], "--guide"]),
         ("eggrun.ai", "eggrun", ["google-chrome-stable", "https://eggrun.ai"]),
     ]),
@@ -81,6 +89,15 @@ TILES = [
 # the tile above and from the Welcome app in the dock. Keys are the ones this
 # desktop honours; Mac names are given where the egg runs on a Mac.
 GUIDE = [
+    ("HACKING", [
+        ("Your hacks", "The hacks folder in your home is where projects go. It is in the Files sidebar; in a terminal, cd ~/hacks."),
+        ("The kit", "git and gh, Python 3 with uv, Node 22 with npm and pnpm, Docker with compose, SQLite, jq, ripgrep, tmux. Anything else: sudo apt install."),
+        ("Editor", "VS Code is on the dock. In a terminal, code . opens the folder you are in."),
+        ("Claude and Codex", "Each has an app and a terminal tool on the dock. Each signs in with your own account the first time you open it."),
+        ("GitHub", "Run gh auth login in a terminal once. After that git clone and git push work for your repositories."),
+        ("Docker", "docker run and docker compose work without sudo."),
+        ("Secrets", "Nothing is signed in when the egg arrives. Keys you add stay inside this egg; keep them out of your repository."),
+    ]),
     ("FINDING THINGS", [
         ("The dock", "Your apps, along the bottom. It never hides. Click one to open it, click again to bring it back."),
         ("Apps menu", "Top left. Every installed app, by category."),
@@ -101,16 +118,15 @@ GUIDE = [
     ]),
     ("THIS COMPUTER", [
         ("Copy and paste", "Ctrl+C and Ctrl+V inside the desktop; Ctrl+Shift+C and Ctrl+Shift+V in the terminal."),
-        ("Your account", "You are signed in as sandbox. When the system asks for a password, it is sandbox."),
+        ("Your account", "You are signed in as sundai. When the system asks for a password (sudo, installing an app), it is sundai."),
         ("Look and feel", "Settings \u25b8 Appearance: dark or light, the accent colour, the wallpaper."),
-        ("Chrome, Claude, Codex", "Each signs in with your own account the first time you open it."),
-        ("Messy?", "Nothing here can touch your Mac. Throw the egg away from the desk and download a fresh one."),
+        ("Broke it?", "Nothing here can touch the computer the egg runs on. Throw the egg away and download a fresh one; push your work first."),
     ]),
 ]
 
 def show_guide():
     w = Gtk.Window(title="Getting around")
-    w.set_default_size(760, 640); w.set_position(Gtk.WindowPosition.CENTER)
+    w.set_default_size(780, 680); w.set_position(Gtk.WindowPosition.CENTER)
     w.connect("destroy", Gtk.main_quit)
     sc = Gtk.ScrolledWindow(); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); box.set_border_width(26); box.get_style_context().add_class("bg")
@@ -139,8 +155,8 @@ if "--guide" in sys.argv:
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     show_guide(); sys.exit(0)
 
-win = Gtk.Window(title="Welcome to Sandbox")
-win.set_default_size(760, 560)
+win = Gtk.Window(title="Welcome to Sundai")
+win.set_default_size(780, 600)
 win.set_resizable(False)
 win.set_position(Gtk.WindowPosition.CENTER)
 win.connect("destroy", Gtk.main_quit)
@@ -152,11 +168,11 @@ outer.set_border_width(26); outer.get_style_context().add_class("bg")
 
 head = Gtk.Box(spacing=18)
 tb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); tb.set_valign(Gtk.Align.CENTER)
-# the wordmark, as on the wallpaper, in place of a text title
-wpb = GdkPixbuf.Pixbuf.new_from_file_at_scale(WORDMARK, 220, 52, True)
+# the Sundai logo (the mark, then SUNDAI), as on the wallpaper, in place of a text title
+wpb = GdkPixbuf.Pixbuf.new_from_file_at_scale(WORDMARK, 264, 90, True)
 t = Gtk.Image.new_from_pixbuf(wpb); t.set_halign(Gtk.Align.START); t.set_margin_bottom(2)
-g = Gtk.Label(label="A whole computer, sealed inside an egg.", xalign=0); g.get_style_context().add_class("tag")
-s = Gtk.Label(label="A Linux desktop that stays out of your way. Your apps in the dock at the bottom, Claude and Codex ready to sign in, search from the top, everything else in Settings.", xalign=0)
+g = Gtk.Label(label="Linux for Sunday hacks. A whole computer, sealed inside an egg.", xalign=0); g.get_style_context().add_class("tag")
+s = Gtk.Label(label="Everything a one-day build needs is already here: VS Code, Claude and Codex, git and GitHub, Python, Node and Docker. Projects go in the hacks folder. Break anything you like; a fresh egg is one download away.", xalign=0)
 s.get_style_context().add_class("sub"); s.set_line_wrap(True); s.set_max_width_chars(70)
 for w_ in (t, g, s): tb.pack_start(w_, False, False, 0)
 head.pack_start(tb, True, True, 0)

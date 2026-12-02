@@ -1,6 +1,22 @@
 # Credits
 
-Sandbox Linux is a recipe on top of other people's work. Thank you to all of them.
+Sundai Linux is a recipe on top of other people's work. Thank you to all of them.
+
+## Sundai
+
+- **Sundai Club**, an initiative of **Sundai Foundation** (https://www.sundai.club,
+  https://sundai.foundation): the community this computer is made for. The Sundai name, the
+  mark (the sundae and its ring of tiles) and the SUNDAI wordmark are Sundai Foundation's.
+  The files in `brand/` are from Sundai's brand kit (https://sundai.foundation/brandbook) and
+  are used as published; the icon, the Welcome logo and the wallpapers place them on a
+  page (`art/render.py`) without redrawing them. They are not covered by this repository's
+  licence.
+
+## Sandbox Linux
+
+- **Sandbox Linux** (https://github.com/sandboxlinux/sandbox), GPL-3.0: the desktop this is
+  made from. The recipe, the Welcome window, the GNOME defaults and the Firefox-on-Mesa
+  build are Sandbox's, renamed and extended; its history is this repository's history.
 
 ## The system
 
@@ -22,15 +38,15 @@ Sandbox Linux is a recipe on top of other people's work. Thank you to all of the
 - **Garuda Linux**: the layout of the GNOME edition, a floating dock under a clean top bar with
   a Welcome window on first login, is what Sandbox set out to match. No Garuda files are used.
   https://garudalinux.org
-- **Tux** by Larry Ewing and The GIMP; the flat version by the Linux Foundation. Wallpaper art
-  only in earlier builds; kept in the repository as `tux.svg`.
-- **The sandbox mark** (`sandbox.svg`) is "Browser Sandbox" by Andreas Mehlsen, from the
-  Web Skills Flat Vectors collection, MIT License, via SVG Repo:
-  https://www.svgrepo.com/svg/439093/browser-sandbox
-- The SANDBOX wordmark is set in Avenir Next Heavy, an Apple system font; only the rendered
-  images ship here. The wallpapers are the mark and the wordmark over the mark's own colours.
+- The lines under the logo on the wallpapers are set in Menlo, an Apple system font; only the
+  rendered images ship here. The wallpapers are Sundai's logo over the logo's own colours.
 
-## Apps that install at build time (not redistributed here)
+## Apps and tools that install at build time (not redistributed here)
+
+- **Visual Studio Code** by Microsoft. Downloaded from code.visualstudio.com during the
+  build, under Microsoft's terms.
+- **uv** by Astral, MIT or Apache-2.0. **pnpm**, MIT. **Docker** (Debian's `docker.io`,
+  Apache-2.0), **git**, **GitHub CLI**, **SQLite**, **jq**, **ripgrep**, **tmux**: Debian's packages.
 
 - **Google Chrome** by Google. Downloaded from dl.google.com during the build, under Google's
   terms, which Chrome shows on first launch.
@@ -42,12 +58,13 @@ Sandbox Linux is a recipe on top of other people's work. Thank you to all of the
 
 ## Trademarks
 
-Debian, GNOME, Google Chrome, Claude, Anthropic, ChatGPT, Codex and OpenAI are trademarks of
+Sundai, Debian, GNOME, Google Chrome, Visual Studio Code, Docker, GitHub, Claude, Anthropic,
+ChatGPT, Codex and OpenAI are trademarks of
 their respective owners. The Claude and OpenAI marks appear inside the `claude-cli` and
 `codex-cli` launcher icons only to identify which terminal starts which tool; they are not
 covered by this repository's licence and remain their owners' property.
 
 ## EggRun
 
-Sandbox is built, packaged and delivered with **EggRun** (https://eggrun.ai) by Camouflage
+Sundai Linux is built, packaged and delivered with **EggRun** (https://eggrun.ai) by Camouflage
 Networks Inc.: the egg format, the Yolk hypervisor, the hub and the desktop app.

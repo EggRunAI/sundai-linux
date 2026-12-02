@@ -1,0 +1,5 @@
+NAME="Sundai Linux"
+PRETTY_NAME="Sundai Linux"
+ID=sundai
+ID_LIKE=debian
+HOME_URL="https://www.sundai.club"

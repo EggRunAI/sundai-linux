@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Sundai
+Exec=/usr/local/bin/sundai-welcome --autostart
+Icon=/usr/share/pixmaps/sundai.png
+X-GNOME-Autostart-Delay=3
+OnlyShowIn=GNOME;
+NoDisplay=true

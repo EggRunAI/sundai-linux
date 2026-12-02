@@ -1,32 +1,34 @@
-# status: buildable
-# Sandbox Linux. The house desktop: the Garuda GNOME look
-# (dark by default with a light scheme a click away, a floating dock, the search
-# pill, a poster wallpaper per scheme, a Welcome window) on Debian 13 with GNOME 48,
-# Chrome, Firefox, and Claude + ChatGPT/Codex (desktop apps and CLIs) on the dock.
+# status: blocked: never built
+# Sundai Linux. The cookie-cutter computer for a Sundai Club hack: one machine,
+# the same for everyone at the table, with the tools a one-day AI build reaches
+# for already installed. Made from Sandbox Linux (github.com/sandboxlinux/sandbox,
+# the `upstream` remote of this repository): the same desktop, with Sundai's
+# look and a hack kit on top.
 #
-# Base: egg/debian-13 (stable, apt, glibc — the audience is people who found
-# Ubuntu hard; nothing may break or refuse to run). Desktop: GNOME 48 without
+# Base: egg/debian-13 (stable, apt, glibc). Desktop: GNOME 48 without
 # recommends, Dash to Dock for the dock. Theme: stock Adwaita, dark, with the
-# yellow accent (libadwaita apps follow it natively; no GTK theme to maintain).
+# orange accent (libadwaita apps follow it natively; no GTK theme to maintain).
 # Icons: Papirus-Dark (GPL-3), trimmed to the two variants in use. Font: Inter.
 # Greeter: GDM, autologin. Browsers: Chrome, Google's own build from
-# dl.google.com (what people know), and Firefox from Mozilla's apt repository
-# (WebGPU on the GPU; Chrome's WebGPU cannot reach it from inside a VM).
-# Published as egg/sandbox; EggRun/docs/sandbox keeps the research notes and test history.
+# dl.google.com, and Firefox from Mozilla's apt repository (WebGPU on the GPU;
+# Chrome's WebGPU cannot reach it from inside a VM).
+# The hack kit: VS Code, Claude and Codex (desktop apps and CLIs), git and gh,
+# Python 3 with uv, Node 22 with pnpm, Docker with compose, SQLite, jq, ripgrep.
+# Listed as sundai/sundai-linux.
 
 BOOT mode=uefi
 FROM egg/debian-13
 CLASS M
-TITLE "Sandbox Linux"
-LOGIN_USER sandbox
-LOGIN_PASSWORD sandbox
+TITLE "Sundai Linux"
+LOGIN_USER sundai
+LOGIN_PASSWORD sundai
 LOGIN_AUTOLOGIN true
-LOGIN_HELPTEXT "Signed in as sandbox by itself. When the system asks for a password (installing an app, changing a setting), use the one below."
+LOGIN_HELPTEXT "Signed in as sundai by itself. When the system asks for a password (installing an app, changing a setting), use the one below."
 GPU virgl vram=2G x86=virtio-gpu arm64=virtio-gpu
 DISPLAY 1280x800 scale=2
 NETWORK restricted
 
-LABEL description="Sandbox Linux: a beautiful, easy Linux desktop with Chrome, Firefox, Claude and Codex, sealed inside an egg." category="Desktop" tags="sandbox,debian,gnome,chrome,firefox,webgpu,desktop" license="EggRun EULA"
+LABEL description="Sundai Linux: the computer for a Sundai Club hack. A Linux desktop with VS Code, Claude, Codex, git, Python, Node and Docker ready, sealed inside an egg." category="Desktop" tags="sundai,hack,ai,debian,gnome,vscode,claude,codex,docker,desktop" license="EggRun EULA"
 LOGO logo.png
 
 INSTALL agent
@@ -139,6 +141,36 @@ RUN wget -qO /tmp/chatgpt.deb "https://persistent.oaistatic.com/codex-app-prod/l
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nodejs \
  && npm install -g @openai/codex >/dev/null && codex --version
+
+# ── The hack kit ─────────────────────────────────────────────────────────
+# What a one-day AI build reaches for, already here so nobody at the table
+# spends the first hour installing. git and GitHub's CLI; a C toolchain and
+# the Python headers for the wheels and node modules that compile; venv and
+# pip; SQLite, jq, ripgrep, tmux and the small tools a README assumes.
+RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    git gh build-essential pkg-config python3-venv python3-pip python3-dev \
+    sqlite3 jq ripgrep tmux unzip zip openssh-client less nano htop
+RUN git --version && gh --version && cc --version && python3 -m venv --help >/dev/null && sqlite3 --version && jq --version && rg --version
+# A repository starts on main, as GitHub's do.
+RUN git config --system init.defaultBranch main && test "$(git config --system init.defaultBranch)" = main
+# uv, Astral's Python package and project manager, from Astral's installer,
+# into /usr/local/bin for every user (no edit of anyone's shell profile).
+RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh >/dev/null \
+ && test -x /usr/local/bin/uv && uv --version
+# pnpm beside npm (Node 22 came with the Codex CLI above).
+RUN npm install -g pnpm >/dev/null && pnpm --version
+# VS Code: Microsoft's own .deb for the machine's architecture; its postinst
+# registers Microsoft's apt repository and key, so apt keeps it current.
+RUN A=$(dpkg --print-architecture); case "$A" in amd64) V=x64 ;; arm64) V=arm64 ;; *) echo "no VS Code build for $A"; exit 1 ;; esac; \
+    wget -qO /tmp/code.deb "https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-$V" \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/code.deb && rm /tmp/code.deb
+RUN test -x /usr/bin/code && test -f /usr/share/applications/code.desktop && dpkg -s code | grep -q '^Status: install ok installed'
+# Docker from Debian, with compose and buildx as its plugins: a database or a
+# queue for the hack is one `docker compose up` away. The daemon is started
+# here as well as enabled, so it is running in the warm snapshot.
+RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends docker.io docker-cli docker-compose docker-buildx
+RUN systemctl enable --now docker && docker info >/dev/null && docker compose version && docker buildx version
+
 # The launchers the dock pins: the two apps come with their own (names read from
 # the installed packages, not guessed); the two CLIs get one each, with the
 # terminal icon, that opens Console with the tool running.
@@ -159,48 +191,57 @@ COPY ai/icons/256/eggrun.png /usr/share/icons/hicolor/256x256/apps/eggrun.png
 COPY ai/icons/128/eggrun.png /usr/share/icons/hicolor/128x128/apps/eggrun.png
 COPY ai/icons/64/eggrun.png /usr/share/icons/hicolor/64x64/apps/eggrun.png
 COPY ai/icons/48/eggrun.png /usr/share/icons/hicolor/48x48/apps/eggrun.png
+# The Sundai mark as a themed icon: the Welcome window's Sundai tiles name it.
+COPY logo.png /usr/share/icons/hicolor/512x512/apps/sundai.png
 RUN gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
 RUN set -e; cd /usr/share/applications; \
     CLAUDE=$(grep -lis 'Exec=.*claude-desktop' *.desktop | head -n1); CHATGPT=$(grep -lis 'Exec=.*chatgpt' *.desktop | head -n1); \
     test -n "$CLAUDE" && test -n "$CHATGPT"; echo "dock: $CLAUDE $CHATGPT"; \
-    printf '%s\n' "[org.gnome.shell]" "favorite-apps=['google-chrome.desktop', 'firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', '$CLAUDE', 'claude-code.desktop', '$CHATGPT', 'codex.desktop', 'org.gnome.Settings.desktop', 'org.gnome.TextEditor.desktop', 'sandbox-welcome.desktop']" > /usr/share/glib-2.0/schemas/60_sandbox-dock.gschema.override
+    printf '%s\n' "[org.gnome.shell]" "favorite-apps=['google-chrome.desktop', 'firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'code.desktop', '$CLAUDE', 'claude-code.desktop', '$CHATGPT', 'codex.desktop', 'org.gnome.Settings.desktop', 'org.gnome.TextEditor.desktop', 'sundai-welcome.desktop']" > /usr/share/glib-2.0/schemas/60_sundai-dock.gschema.override
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Papirus ships five variants; the desktop uses Papirus-Dark (inherits Papirus).
 RUN rm -rf /usr/share/icons/ePapirus /usr/share/icons/ePapirus-Dark /usr/share/icons/Papirus-Light
 
 # Branding, defaults, GDM, Welcome.
-COPY wallpaper-dark.jpg /usr/share/backgrounds/sandbox/sandbox-dark.jpg
-COPY wallpaper-light.jpg /usr/share/backgrounds/sandbox/sandbox-light.jpg
-COPY logo.png /usr/share/pixmaps/sandbox.png
-COPY menu-sandbox.png /usr/share/pixmaps/sandbox-menu.png
-COPY wordmark-dark.png /usr/share/pixmaps/sandbox-wordmark-dark.png
-COPY wordmark-light.png /usr/share/pixmaps/sandbox-wordmark-light.png
+COPY wallpaper-dark.jpg /usr/share/backgrounds/sundai/sundai-dark.jpg
+COPY wallpaper-light.jpg /usr/share/backgrounds/sundai/sundai-light.jpg
+COPY logo.png /usr/share/pixmaps/sundai.png
+COPY menu-sundai.png /usr/share/pixmaps/sundai-menu.png
+COPY wordmark-dark.png /usr/share/pixmaps/sundai-wordmark-dark.png
+COPY wordmark-light.png /usr/share/pixmaps/sundai-wordmark-light.png
 # The dock is pinned (always visible, windows stop above it) and the top bar
 # has an Applications menu (the apps-menu extension; it needs gnome-menus for
 # the applications.menu it reads, which no-recommends left out): two ways to find an app that never hide, the way
 # a Mac user expects. People who want it otherwise have the Extensions app
 # (gnome-shell-extension-prefs): Dash to Dock's own settings live there.
-COPY sandbox.gschema.override /usr/share/glib-2.0/schemas/50_sandbox.gschema.override
+COPY sundai.gschema.override /usr/share/glib-2.0/schemas/50_sundai.gschema.override
 COPY gdm/daemon.conf /etc/gdm3/daemon.conf
-COPY welcome/sandbox-welcome /usr/local/bin/sandbox-welcome
-COPY welcome/sandbox-welcome.desktop /etc/xdg/autostart/sandbox-welcome.desktop
-COPY welcome/sandbox-welcome-app.desktop /usr/share/applications/sandbox-welcome.desktop
-COPY sandbox-release /etc/sandbox-release
-RUN glib-compile-schemas /usr/share/glib-2.0/schemas && chmod 0755 /usr/local/bin/sandbox-welcome
+COPY welcome/sundai-welcome /usr/local/bin/sundai-welcome
+COPY welcome/sundai-welcome.desktop /etc/xdg/autostart/sundai-welcome.desktop
+COPY welcome/sundai-welcome-app.desktop /usr/share/applications/sundai-welcome.desktop
+COPY sundai-release /etc/sundai-release
+RUN glib-compile-schemas /usr/share/glib-2.0/schemas && chmod 0755 /usr/local/bin/sundai-welcome
 
 # The network belongs to NetworkManager, so the shell's network indicator is
 # live; the base's ifupdown stanza for eth0 would leave the device "unmanaged".
 RUN sed -i '/eth0/d' /etc/network/interfaces
 
-# The base image's test user goes; the desktop user is sandbox.
+# The base image's test user goes; the desktop user is sundai.
 RUN userdel -r test 2>/dev/null || true
-RUN useradd -m -u 1000 -s /bin/bash -c "Sandbox" -G sudo,video,audio,netdev sandbox && echo "sandbox:sandbox" | chpasswd
-# The account picture: the sandbox mark, for GDM, the lock screen and the user menu.
-RUN install -o sandbox -g sandbox -m 0644 /usr/share/pixmaps/sandbox.png /home/sandbox/.face \
+RUN useradd -m -u 1000 -s /bin/bash -c "Sundai" -G sudo,video,audio,netdev,docker sundai && echo "sundai:sundai" | chpasswd
+RUN id -nG sundai | grep -qw docker
+# Where hacks go: ~/hacks, in the Files sidebar, with a note on what is installed.
+COPY hacks-README.md /home/sundai/hacks/README.md
+RUN install -d -o sundai -g sundai /home/sundai/.config/gtk-3.0 \
+ && printf 'file:///home/sundai/hacks hacks\n' > /home/sundai/.config/gtk-3.0/bookmarks \
+ && chown -R sundai:sundai /home/sundai/hacks /home/sundai/.config \
+ && test "$(stat -c %U /home/sundai/hacks/README.md)" = sundai
+# The account picture: the sundai mark, for GDM, the lock screen and the user menu.
+RUN install -o sundai -g sundai -m 0644 /usr/share/pixmaps/sundai.png /home/sundai/.face \
  && mkdir -p /var/lib/AccountsService/icons /var/lib/AccountsService/users \
- && cp /usr/share/pixmaps/sandbox.png /var/lib/AccountsService/icons/sandbox \
- && printf '[User]\nIcon=/var/lib/AccountsService/icons/sandbox\nSystemAccount=false\n' > /var/lib/AccountsService/users/sandbox
+ && cp /usr/share/pixmaps/sundai.png /var/lib/AccountsService/icons/sundai \
+ && printf '[User]\nIcon=/var/lib/AccountsService/icons/sundai\nSystemAccount=false\n' > /var/lib/AccountsService/users/sundai
 RUN systemctl set-default graphical.target && systemctl enable gdm3 NetworkManager \
  && systemctl disable getty@tty1.service 2>/dev/null || true
 
@@ -209,11 +250,11 @@ RUN rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* \
  && find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'en*' ! -name 'locale.alias' -exec rm -rf {} + \
  && printf 'path-exclude /usr/share/doc/*\npath-exclude /usr/share/man/*\npath-exclude /usr/share/info/*\npath-include /usr/share/doc/*/copyright\n' > /etc/dpkg/dpkg.cfg.d/01-nodoc
 
-# Size: the stock GNOME wallpapers (ours live in backgrounds/sandbox), the build's
+# Size: the stock GNOME wallpapers (ours live in backgrounds/sundai), the build's
 # journal and the installer log are not part of the product.
 RUN rm -rf /usr/share/backgrounds/gnome /usr/share/gnome-background-properties /var/log/installer \
  && (journalctl --rotate; journalctl --vacuum-time=1s) >/dev/null 2>&1; find /var/log -type f -name '*.log' -exec truncate -s 0 {} + \
- && mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\nSystemMaxUse=48M\n' > /etc/systemd/journald.conf.d/50-sandbox.conf
+ && mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\nSystemMaxUse=48M\n' > /etc/systemd/journald.conf.d/50-sundai.conf
 
 # The warm snapshot ships every non-zero page of RAM. With init_on_free the
 # kernel zeroes each page as it is freed, so at any moment only the live
