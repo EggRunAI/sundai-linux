@@ -2,7 +2,9 @@
 # Built end to end on macos-arm64 with egg 0.6.99, 2026-12-01: 45 of 45 steps,
 # then the catalog's warm-marker step (the desktop drawn and settled, the agent
 # answering, a warm-desktop snapshot) and a first-run rehearsal of that
-# snapshot. Not built on linux-arm64 or linux-x86_64 yet.
+# snapshot. The same day, the whole seeding run (build, marker, rehearsal,
+# push) passed on linux-x86_64 (.103) and on linux-arm64 (mc03), both with
+# egg 0.6.99.
 #
 # Sundai Linux. The cookie-cutter computer for a Sundai Club hack: one machine,
 # the same for everyone at the table, with the tools a one-day AI build reaches
