@@ -30,7 +30,8 @@ Sandbox is its `upstream` remote.
 Builds and runs on macOS (Apple Silicon): the `Eggfile` passed end to end on 2026-12-01, the
 desktop comes up from a warm snapshot, and the kit was checked inside the running egg (Docker
 pulls and runs a container without sudo, `uv` creates and runs a project, VS Code opens from
-the dock). Not built on Linux hosts yet, and not on the EggRun hub yet.
+the dock). Published on the EggRun hub as `egg/sundai-linux`, tag `2026.12.01`, for macOS on
+Apple Silicon: https://eggrun.ai/egg/sundai-linux. Not built on Linux hosts yet.
 
 ## What is inside
 
