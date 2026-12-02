@@ -164,15 +164,18 @@ RUN npm install -g pnpm >/dev/null && pnpm --version
 RUN A=$(dpkg --print-architecture); case "$A" in amd64) V=x64 ;; arm64) V=arm64 ;; *) echo "no VS Code build for $A"; exit 1 ;; esac; \
     wget -qO /tmp/code.deb "https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-$V" \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/code.deb && rm /tmp/code.deb
-RUN test -x /usr/bin/code && test -f /usr/share/applications/code.desktop && dpkg -s code | grep -q '^Status: install ok installed'
+RUN test -x /usr/bin/code
+RUN dpkg -s code | grep -q '^Status: install ok installed'
 # Docker from Debian, with compose and buildx as its plugins: a database or a
 # queue for the hack is one `docker compose up` away. The daemon is started
 # here as well as enabled, so it is running in the warm snapshot.
 RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends docker.io docker-cli docker-compose docker-buildx
 RUN systemctl enable --now docker && docker info >/dev/null && docker compose version && docker buildx version
 
-# The launchers the dock pins: the two apps come with their own (names read from
-# the installed packages, not guessed); the two CLIs get one each, with the
+# The launchers the dock pins: the three apps come with their own (names read from
+# the installed packages, not guessed: VS Code's was code.desktop until Microsoft
+# renamed it com.microsoft.VSCode.desktop, and its URL handler is a second,
+# hidden one that starts the same binary); the two CLIs get one each, with the
 # terminal icon, that opens Console with the tool running.
 COPY ai/claude-code.desktop /usr/share/applications/claude-code.desktop
 COPY ai/codex.desktop /usr/share/applications/codex.desktop
@@ -196,8 +199,9 @@ COPY logo.png /usr/share/icons/hicolor/512x512/apps/sundai.png
 RUN gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
 RUN set -e; cd /usr/share/applications; \
     CLAUDE=$(grep -lis 'Exec=.*claude-desktop' *.desktop | head -n1); CHATGPT=$(grep -lis 'Exec=.*chatgpt' *.desktop | head -n1); \
-    test -n "$CLAUDE" && test -n "$CHATGPT"; echo "dock: $CLAUDE $CHATGPT"; \
-    printf '%s\n' "[org.gnome.shell]" "favorite-apps=['google-chrome.desktop', 'firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'code.desktop', '$CLAUDE', 'claude-code.desktop', '$CHATGPT', 'codex.desktop', 'org.gnome.Settings.desktop', 'org.gnome.TextEditor.desktop', 'sundai-welcome.desktop']" > /usr/share/glib-2.0/schemas/60_sundai-dock.gschema.override
+    CODE=$(grep -Lis 'NoDisplay=true' $(grep -lis 'Exec=/usr/share/code/code' *.desktop) | head -n1); \
+    test -n "$CLAUDE" && test -n "$CHATGPT" && test -n "$CODE"; echo "dock: $CLAUDE $CHATGPT $CODE"; \
+    printf '%s\n' "[org.gnome.shell]" "favorite-apps=['google-chrome.desktop', 'firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', '$CODE', '$CLAUDE', 'claude-code.desktop', '$CHATGPT', 'codex.desktop', 'org.gnome.Settings.desktop', 'org.gnome.TextEditor.desktop', 'sundai-welcome.desktop']" > /usr/share/glib-2.0/schemas/60_sundai-dock.gschema.override
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Papirus ships five variants; the desktop uses Papirus-Dark (inherits Papirus).
