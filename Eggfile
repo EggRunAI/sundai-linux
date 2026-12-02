@@ -1,4 +1,9 @@
-# status: blocked: never built
+# status: buildable
+# Built end to end on macos-arm64 with egg 0.6.99, 2026-12-01: 45 of 45 steps,
+# then the catalog's warm-marker step (the desktop drawn and settled, the agent
+# answering, a warm-desktop snapshot) and a first-run rehearsal of that
+# snapshot. Not built on linux-arm64 or linux-x86_64 yet.
+#
 # Sundai Linux. The cookie-cutter computer for a Sundai Club hack: one machine,
 # the same for everyone at the table, with the tools a one-day AI build reaches
 # for already installed. Made from Sandbox Linux (github.com/sandboxlinux/sandbox,

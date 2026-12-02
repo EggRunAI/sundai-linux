@@ -16,11 +16,19 @@ It is made from [Sandbox Linux](https://github.com/sandboxlinux/sandbox): the sa
 with Sundai's look and a hack kit on top. This repository keeps Sandbox's history, and
 Sandbox is its `upstream` remote.
 
+## Screenshots
+
+![Welcome](screenshots/01-welcome.png)
+![The desktop](screenshots/02-desktop.png)
+![VS Code on the hacks folder's note](screenshots/03-vscode.png)
+![The kit in Console](screenshots/04-terminal.png)
+
 ## Status
 
-New. The recipe is written and its first build is under way; the first line of the `Eggfile`
-says `blocked` until a build of it has passed end to end, and `buildable` after. It is not on
-the EggRun hub yet. Screenshots arrive with the first passing build.
+Builds and runs on macOS (Apple Silicon): the `Eggfile` passed end to end on 2026-12-01, the
+desktop comes up from a warm snapshot, and the kit was checked inside the running egg (Docker
+pulls and runs a container without sudo, `uv` creates and runs a project, VS Code opens from
+the dock). Not built on Linux hosts yet, and not on the EggRun hub yet.
 
 ## What is inside
 
@@ -49,6 +57,9 @@ egg build --egg sundai-linux .
 egg run sundai-linux
 ```
 
+[GUIDE.md](GUIDE.md) walks through it step by step: installing Egg Run, building, opening the
+egg, checking the kit, and changing the recipe for your own hack.
+
 The `Eggfile` is the whole recipe. It starts from the `egg/debian-13` base, installs the
 packages, copies the files in this repository into place, and finishes by trimming the disk so
 the published egg ships only live blocks. Its first line says whether a build of it has passed.
@@ -74,6 +85,7 @@ git merge upstream/main
 | `sundai.gschema.override` | GNOME defaults: dock, dark style, the orange accent, wallpapers, favourites |
 | `gdm/daemon.conf` | autologin |
 | `welcome/` | the Welcome window (Python + GTK) and its launchers |
+| `CARD.md`, `GUIDE.md` | the egg's card and its build guide, as the hub shows them |
 | `hacks-README.md` | the note in `~/hacks` |
 | `ai/` | launchers and icons for Claude CLI and Codex CLI, the EggRun mark |
 | `mesa-egg.sh`, `firefox-mesa-egg` | Firefox's Mesa build and its wrapper, as in Sandbox |
@@ -82,7 +94,7 @@ git merge upstream/main
 | `logo.png`, `menu-sundai.png` | the egg's icon: the Sundai mark on a tile |
 | `wordmark-dark.png`, `wordmark-light.png` | the Sundai logo for the Welcome window, one per colour scheme |
 | `wallpaper-dark.jpg`, `wallpaper-light.jpg` | the two wallpapers, 2560x1600 |
-| `screenshots/` | what ships on the hub card (added after a build) |
+| `screenshots/` | what ships on the hub card |
 
 ## Credits
 
