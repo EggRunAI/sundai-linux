@@ -1,0 +1,11 @@
+{
+  "name": "Sundai Linux",
+  "app_icon": "../logo.png",
+  "colors": "colors.json",
+  "mark": "mark.png",
+  "mark_vector": "sundai_logo_light.svg",
+  "mark_dark": "mark-dark.png",
+  "mark_dark_vector": "sundai_logo_dark.svg",
+  "mark_by_hand": true,
+  "source": "Sundai's own emblem for a light ground, brand/sundai_logo_light.svg (sundai.club/images/logos), as a picture; mark-dark.png is brand/sundai_logo_dark.svg."
+}
